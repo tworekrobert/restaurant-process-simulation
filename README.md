@@ -5,11 +5,12 @@
 **Multi-process Java/Swing simulation of a restaurant workflow with TCP-based communication, resource allocation and live GUI visualization.**
 
 <p>
-  <img src="https://img.shields.io/badge/JAVA-17%2B-7C3AED?style=for-the-badge&logo=openjdk&logoColor=white" alt="Java 17+">
-  <img src="https://img.shields.io/badge/SWING-desktop_UI-1F1733?style=for-the-badge" alt="Swing">
-  <img src="https://img.shields.io/badge/TCP-sockets-7C3AED?style=for-the-badge" alt="TCP sockets">
-  <img src="https://img.shields.io/badge/OS-processes-1F1733?style=for-the-badge" alt="OS processes">
-  <img src="https://img.shields.io/badge/BASH-runner-7C3AED?style=for-the-badge&logo=gnubash&logoColor=white" alt="Bash">
+  <img src="https://img.shields.io/badge/JAVA-17%2B-B4532A?style=for-the-badge&logo=openjdk&logoColor=white" alt="Java 17+">
+  <img src="https://img.shields.io/badge/SWING-desktop_UI-2B1D16?style=for-the-badge" alt="Swing">
+  <img src="https://img.shields.io/badge/TCP-sockets-B4532A?style=for-the-badge" alt="TCP sockets">
+  <img src="https://img.shields.io/badge/OS-processes-2B1D16?style=for-the-badge" alt="OS processes">
+  <img src="https://img.shields.io/badge/BASH-runner-B4532A?style=for-the-badge&logo=gnubash&logoColor=white" alt="Bash">
+  <img src="https://img.shields.io/badge/University-project-2B1D16?style=for-the-badge" alt="University project">
 </p>
 
 <p>
@@ -27,7 +28,7 @@
 
 This project simulates a restaurant as a set of independent operating-system processes. A central server owns the shared state, client processes compete for tables and service, a restocker process renews resources, and a Swing GUI displays live snapshots of the system.
 
-The project was originally created for an Operating Systems course and then refreshed as a GitHub-ready portfolio repository.
+University project for the Operating Systems course.
 
 ## What It Shows
 

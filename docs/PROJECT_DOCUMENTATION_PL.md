@@ -119,27 +119,27 @@ docs/screenshots/       zrzuty ekranu do README
 docs/                   dokumentacja projektu
 run.sh                  skrypt: kompilacja + uruchomienie symulacji
 Makefile                skróty: make build, make run, make clean
-README.md               opis repozytorium pod GitHub
+README.md               opis projektu po angielsku
 ```
 
-## 8. Co projekt pokazuje rekruterowi
+## 8. Najważniejsze elementy
 
-- Umiejętność modelowania procesu biznesowego jako systemu współbieżnego.
-- Praktyczne użycie procesów systemowych i komunikacji przez sockety.
-- Czytelny podział odpowiedzialności między komponentami.
-- Umiejętność zbudowania prostej aplikacji wizualizującej stan systemu.
-- Świadomość ograniczeń zasobów, synchronizacji i obserwowalności.
+- Obsługa restauracji zamodelowana jako system współbieżny.
+- Osobne procesy systemowe komunikujące się przez sockety TCP.
+- Podział odpowiedzialności: serwer, klienci, restocker i GUI.
+- GUI pokazujące stan systemu na żywo.
+- Ograniczone zasoby, synchronizacja i obserwowalność.
 
 ## 9. Świadome uproszczenia
 
 - Projekt nie używa bazy danych, bo celem była symulacja procesów i komunikacji, a nie trwałość danych.
 - Nie ma frameworka webowego ani zewnętrznych bibliotek, żeby mechanika procesów była widoczna bez dodatkowej warstwy abstrakcji.
-- Testy automatyczne nie są jeszcze dodane. Naturalnym kolejnym krokiem byłby zestaw testów protokołu i reguł alokacji zasobów.
+- Testy automatyczne to na razie tylko test dymny protokołu (`test/ProtocolSmokeTest.java`). Kolejnym krokiem byłyby testy reguł alokacji zasobów.
 
 ## 10. Możliwe kierunki rozwoju
 
 - Dodanie trybu headless do testów obciążeniowych.
 - Eksport metryk do CSV.
 - Build przez Gradle lub Maven oraz workflow CI na GitHub Actions.
-- Testy jednostkowe dla parsera protokołu i logiki alokacji.
+- Testy jednostkowe logiki alokacji.
 - Dodatkowe scenariusze symulacji, np. awaria restockera albo ograniczona liczba kucharzy.
