@@ -206,6 +206,7 @@ restaurant-process-simulation/
 │   └── ProtocolSmokeTest.java
 ├── .editorconfig
 ├── .gitignore
+├── LICENSE
 ├── Makefile
 ├── README.md
 └── run.sh
@@ -222,6 +223,10 @@ restaurant-process-simulation/
 - Gradle or Maven build with GitHub Actions.
 - CSV export for simulation metrics.
 - Headless mode for reproducible stress tests.
+
+## Licence
+
+MIT. See [LICENSE](LICENSE).
 
 ## Author
 
