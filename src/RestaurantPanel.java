@@ -390,6 +390,10 @@ public class RestaurantPanel extends JPanel {
             int w = getWidth();
             int h = getHeight();
 
+            // JComponent sam nie czyści tła; bez tego zostają ślady poprzednich klatek
+            g.setColor(getBackground());
+            g.fillRect(0, 0, w, h);
+
             int cx = w / 2;
             int cy = h / 2 + 20;
 
