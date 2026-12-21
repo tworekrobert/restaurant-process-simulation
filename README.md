@@ -183,12 +183,13 @@ A dependency-free smoke test starts a real `RestaurantServer` on a dynamic port 
 make test
 ```
 
-It checks the handshake and error replies, table allocation by group size, waiting and releasing tables, the single-waiter limit, ingredient and cutlery exhaustion, the restock cap, the clean/dirty/washed cutlery cycle and table cleanup when a client disconnects. The run takes about six seconds.
+It checks the handshake and error replies, table allocation by group size, waiting and releasing tables, the single-waiter limit, ingredient and cutlery exhaustion, the restock cap, the clean/dirty/washed cutlery cycle and table cleanup when a client disconnects. The run takes about six seconds. GitHub Actions runs it on Java 17 for every push to `main`.
 
 ## Repository Structure
 
 ```text
 restaurant-process-simulation/
+├── .github/workflows/test.yml
 ├── docs/
 │   ├── PROJECT_DOCUMENTATION_PL.md
 │   ├── SCENARIOS_PL.md
@@ -219,7 +220,7 @@ restaurant-process-simulation/
 ## Future Improvements
 
 - Unit tests for the allocation rules without starting a server process.
-- Gradle or Maven build with GitHub Actions.
+- Gradle or Maven build.
 - CSV export for simulation metrics.
 - Headless mode for reproducible stress tests.
 
