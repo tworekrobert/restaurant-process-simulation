@@ -131,6 +131,14 @@ public class RestaurantPanel extends JPanel {
         clientsTable.setShowGrid(false);
         clientsTable.setIntercellSpacing(new Dimension(0, 0));
         configureClientTableColumns();
+        clientsTable.getColumnModel().getColumn(5).setCellRenderer(new javax.swing.table.DefaultTableCellRenderer() {
+            @Override
+            public Component getTableCellRendererComponent(JTable t, Object v, boolean sel, boolean foc, int row, int col) {
+                super.getTableCellRendererComponent(t, v, sel, foc, row, col);
+                if (!sel) setBackground(colorFor(stateFromPl(String.valueOf(v))));
+                return this;
+            }
+        });
 
         JScrollPane scroll = new JScrollPane(clientsTable);
         scroll.setBorder(BorderFactory.createLineBorder(new Color(220, 220, 220)));
@@ -142,7 +150,7 @@ public class RestaurantPanel extends JPanel {
         JLabel title = new JLabel("Lista klientów (procesów)");
         title.setFont(title.getFont().deriveFont(Font.BOLD, 14f));
 
-        JLabel hint = new JLabel("ID → stolik → danie → przybory → stan (na żywo)");
+        JLabel hint = new JLabel("Kolor kółka na sali = stan klienta, numer = ID. Miejsca przy stoliku pokazują ID gości.");
         hint.setFont(hint.getFont().deriveFont(Font.PLAIN, 11f));
         hint.setForeground(Color.DARK_GRAY);
 
@@ -151,6 +159,8 @@ public class RestaurantPanel extends JPanel {
         sideTop.setBackground(Color.WHITE);
         sideTop.add(title);
         sideTop.add(hint);
+        sideTop.add(Box.createVerticalStrut(8));
+        sideTop.add(buildLegend());
 
         side.add(sideTop, BorderLayout.NORTH);
         side.add(scroll, BorderLayout.CENTER);
@@ -174,7 +184,7 @@ public class RestaurantPanel extends JPanel {
     }
 
     private void configureClientTableColumns() {
-        int[] widths = new int[]{44, 58, 56, 74, 92, 180, 96};
+        int[] widths = new int[]{36, 50, 48, 56, 70, 176, 96};
         for (int i = 0; i < widths.length && i < clientsTable.getColumnModel().getColumnCount(); i++) {
             clientsTable.getColumnModel().getColumn(i).setPreferredWidth(widths[i]);
         }
@@ -321,6 +331,40 @@ public class RestaurantPanel extends JPanel {
         }
     }
 
+    private static final String[] STATES = {
+            "WAIT_TABLE", "SEATED", "WAIT_WAITER", "SERVED", "EATING", "DONE", "OUTSIDE"
+    };
+
+    private static JPanel buildLegend() {
+        JPanel legend = new JPanel(new GridLayout(0, 2, 12, 2));
+        legend.setBackground(Color.WHITE);
+        legend.setAlignmentX(Component.LEFT_ALIGNMENT);
+        for (String st : STATES) {
+            JLabel l = new JLabel(statePl(st), new Swatch(colorFor(st)), SwingConstants.LEFT);
+            l.setFont(l.getFont().deriveFont(Font.PLAIN, 12f));
+            legend.add(l);
+        }
+        return legend;
+    }
+
+    private static String stateFromPl(String pl) {
+        for (String st : STATES) if (statePl(st).equals(pl)) return st;
+        return "";
+    }
+
+    private static class Swatch implements Icon {
+        private final Color c;
+        Swatch(Color c) { this.c = c; }
+        @Override public int getIconWidth() { return 14; }
+        @Override public int getIconHeight() { return 14; }
+        @Override public void paintIcon(Component comp, Graphics g, int x, int y) {
+            g.setColor(c);
+            g.fillOval(x, y, 13, 13);
+            g.setColor(Color.DARK_GRAY);
+            g.drawOval(x, y, 13, 13);
+        }
+    }
+
     private static int parseIntSafe(String s, int def) {
         try { return Integer.parseInt(s.trim()); } catch (Exception e) { return def; }
     }
@@ -363,10 +407,10 @@ public class RestaurantPanel extends JPanel {
 
     private static Color colorFor(String state) {
         return switch (state) {
-            case "WAIT_TABLE" -> new Color(255, 190, 120);
+            case "WAIT_TABLE" -> new Color(240, 140, 95);
             case "SEATED" -> new Color(200, 220, 255);
-            case "WAIT_WAITER" -> new Color(255, 210, 150);
-            case "SERVED" -> new Color(255, 235, 150);
+            case "WAIT_WAITER" -> new Color(255, 200, 115);
+            case "SERVED" -> new Color(250, 240, 150);
             case "EATING" -> new Color(160, 230, 160);
             case "DONE" -> new Color(210, 210, 210);
             case "OUTSIDE" -> new Color(235, 235, 235);
@@ -395,54 +439,23 @@ public class RestaurantPanel extends JPanel {
             g.fillRect(0, 0, w, h);
 
             int cx = w / 2;
-            int cy = h / 2 + 20;
+            int cy = h / 2;
 
-            // duży "stół" w środku
+            // wszystko liczone od rozmiaru okna, żeby nic nie wychodziło poza ekran
+            int ring = Math.max(150, Math.min(w, h) / 2 - 34);   // klienci
+            int tableRing = Math.max(90, ring - 135);             // stoliki
+            int room = ring - 32;
+
             g.setColor(new Color(235, 235, 235));
-            g.fillOval(cx - 260, cy - 220, 520, 440);
+            g.fillOval(cx - room, cy - room, 2 * room, 2 * room);
 
-            drawLegend(g);
-            drawTables(g, cx, cy);
-            drawClients(g, cx, cy);
+            drawTables(g, cx, cy, tableRing);
+            drawClients(g, cx, cy, ring);
 
             g.dispose();
         }
 
-        private void drawLegend(Graphics2D g) {
-            int x = 14, y = 14, w = 300, h = 170;
-            g.setColor(new Color(245, 245, 245));
-            g.fillRoundRect(x, y, w, h, 12, 12);
-            g.setColor(new Color(210, 210, 210));
-            g.drawRoundRect(x, y, w, h, 12, 12);
-
-            int r = y + 24;
-            g.setFont(g.getFont().deriveFont(Font.BOLD, 12f));
-            g.setColor(Color.DARK_GRAY);
-            g.drawString("Legenda stanów", x + 10, r);
-            r += 18;
-
-            g.setFont(g.getFont().deriveFont(Font.PLAIN, 12f));
-            r = drawLegendRow(g, x, r, "WAIT_TABLE", "Czeka na stolik");
-            r = drawLegendRow(g, x, r, "WAIT_WAITER", "Czeka na kelnera/zasoby");
-            r = drawLegendRow(g, x, r, "EATING", "Je");
-            r = drawLegendRow(g, x, r, "DONE", "Skończył / wychodzi");
-            r = drawLegendRow(g, x, r, "OUTSIDE", "Poza lokalem");
-
-            g.setFont(g.getFont().deriveFont(Font.PLAIN, 11f));
-            g.setColor(Color.DARK_GRAY);
-            g.drawString("Stolik: T# zajęte/pojemność + miejsca (ID w kółkach)", x + 10, y + h - 12);
-        }
-
-        private int drawLegendRow(Graphics2D g, int x, int r, String state, String label) {
-            g.setColor(colorFor(state));
-            g.fillRect(x + 10, r - 10, 14, 14);
-            g.setColor(Color.DARK_GRAY);
-            g.drawString(label, x + 32, r + 2);
-            return r + 20;
-        }
-
-        private void drawTables(Graphics2D g, int cx, int cy) {
-            int r = 180;
+        private void drawTables(Graphics2D g, int cx, int cy, int r) {
             for (int i = 0; i < tablesN; i++) {
                 double a = -Math.PI / 2 + i * (2 * Math.PI / Math.max(1, tablesN));
                 int tx = (int) (cx + r * Math.cos(a));
@@ -516,11 +529,12 @@ public class RestaurantPanel extends JPanel {
             }
         }
 
-        private void drawClients(Graphics2D g, int cx, int cy) {
-            int rr = 305;
-
+        private void drawClients(Graphics2D g, int cx, int cy, int rr) {
             List<ClientView> list = new ArrayList<>(clients.values());
             list.sort(Comparator.comparingInt(c -> c.id));
+
+            Font idFont = g.getFont().deriveFont(Font.BOLD, 11f);
+            Font mealFont = g.getFont().deriveFont(Font.PLAIN, 10f);
 
             for (int k = 0; k < list.size(); k++) {
                 ClientView c = list.get(k);
@@ -528,26 +542,25 @@ public class RestaurantPanel extends JPanel {
                 int px = (int) (cx + rr * Math.cos(a));
                 int py = (int) (cy + rr * Math.sin(a));
 
-                g.setColor(Color.BLACK);
-                g.fillOval(px - 18, py - 18, 36, 36);
-
                 g.setColor(colorFor(c.state));
-                g.fillOval(px - 16, py - 16, 32, 32);
-
-                String mealTxt = mealPl(c.meal);
-                if ("-".equals(mealTxt)) mealTxt = "";
-
+                g.fillOval(px - 14, py - 14, 28, 28);
                 g.setColor(Color.DARK_GRAY);
-                g.setFont(g.getFont().deriveFont(Font.BOLD, 11f));
-                String top = "P" + c.id + (mealTxt.isEmpty() ? "" : (" " + mealTxt));
-                g.drawString(top, px - 30, py + 34);
+                g.drawOval(px - 14, py - 14, 28, 28);
 
-                g.setFont(g.getFont().deriveFont(Font.PLAIN, 10f));
-                String st = statePl(c.state);
-                g.drawString(st, px - 44, py + 48);
+                g.setFont(idFont);
+                String id = Integer.toString(c.id);
+                FontMetrics fm = g.getFontMetrics();
+                g.drawString(id, px - fm.stringWidth(id) / 2, py + fm.getAscent() / 2 - 1);
 
-                String t = (c.tableId >= 0) ? ("stolik: T" + c.tableId) : "stolik: -";
-                g.drawString(t, px - 44, py + 62);
+                // danie po zewnętrznej stronie kółka
+                String meal = mealPl(c.meal);
+                if (!"-".equals(meal)) {
+                    g.setFont(mealFont);
+                    fm = g.getFontMetrics();
+                    int lx = (int) (cx + (rr + 27) * Math.cos(a)) - fm.stringWidth(meal) / 2;
+                    int ly = (int) (cy + (rr + 27) * Math.sin(a)) + fm.getAscent() / 2 - 1;
+                    g.drawString(meal, lx, ly);
+                }
             }
         }
     }

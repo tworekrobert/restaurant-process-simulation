@@ -1,4 +1,6 @@
 import javax.swing.*;
+import java.awt.GraphicsEnvironment;
+import java.awt.Rectangle;
 import java.io.BufferedReader;
 import java.io.PrintWriter;
 import java.net.Socket;
@@ -21,6 +23,9 @@ public class GuiApp {
             f.setDefaultCloseOperation(JFrame.EXIT_ON_CLOSE);
             f.setContentPane(panel);
             f.pack();
+            // nie większe niż ekran (np. laptop 1366x768), panel i tak skaluje salę do okna
+            Rectangle screen = GraphicsEnvironment.getLocalGraphicsEnvironment().getMaximumWindowBounds();
+            f.setSize(Math.min(f.getWidth(), screen.width), Math.min(f.getHeight(), screen.height));
             f.setLocationRelativeTo(null);
             f.setVisible(true);
         });
