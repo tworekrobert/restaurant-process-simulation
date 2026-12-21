@@ -54,7 +54,6 @@ University project for the Operating Systems course.
 ## Quick Start
 
 ```bash
-chmod +x run.sh
 ./run.sh
 ```
 
