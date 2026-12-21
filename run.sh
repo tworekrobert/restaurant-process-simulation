@@ -231,9 +231,11 @@ else
   echo "[4/5] Restocker: OFF"
 fi
 
+# group size 1..largest table (ClientProcess caps it at 4), same as RestaurantLauncher
+MAXCAP="$(tr ',' '\n' <<<"$TABLECAPS" | sort -n | tail -1)"
 echo "[5/5] Start clients ($CLIENTS x rounds=$ROUNDS)..."
 for i in $(seq 1 "$CLIENTS"); do
-  java -cp out ClientProcess "$PORT" "$i" "$ROUNDS" 1 >/dev/null 2>&1 &
+  java -cp out ClientProcess "$PORT" "$i" "$ROUNDS" "$((RANDOM % MAXCAP + 1))" >/dev/null 2>&1 &
   sleep 0.06
 done
 
