@@ -21,6 +21,8 @@ import java.util.concurrent.atomic.AtomicInteger;
 public class RestaurantServer {
 
     static final ScheduledExecutorService scheduler = Executors.newScheduledThreadPool(1);
+    // osobny wątek dla GUI: wolne GUI nie może zatrzymać zwalniania kelnerów
+    static final ScheduledExecutorService snapshots = Executors.newSingleThreadScheduledExecutor();
     static final ExecutorService pool = Executors.newCachedThreadPool();
     static final AtomicInteger connId = new AtomicInteger(0);
 
@@ -116,7 +118,7 @@ public class RestaurantServer {
         System.out.println("PORT=" + port);
         System.out.flush();
 
-        scheduler.scheduleAtFixedRate(() -> broadcastSnapshot(st), 0L, 200L, TimeUnit.MILLISECONDS);
+        snapshots.scheduleAtFixedRate(() -> broadcastSnapshot(st), 0L, 200L, TimeUnit.MILLISECONDS);
 
         while (true) {
             Socket s = ss.accept();
@@ -434,6 +436,8 @@ public class RestaurantServer {
     }
 
     static void broadcastSnapshot(State st) {
+        String snap;
+        List<PrintWriter> subs;
         synchronized (st) {
             StringBuilder sb = new StringBuilder();
             sb.append("SNAPSHOT|");
@@ -481,16 +485,16 @@ public class RestaurantServer {
                 if (i + 1 < list.size()) sb.append(";");
             }
 
-            String snap = sb.toString();
+            snap = sb.toString();
+            subs = new ArrayList<>(st.guiSubs);
+        }
 
-            Iterator<PrintWriter> it = st.guiSubs.iterator();
-            while (it.hasNext()) {
-                PrintWriter w = it.next();
-                try {
-                    w.println(snap);
-                    w.flush();
-                } catch (Exception e) {
-                    it.remove();
+        // zapis do gniazda poza blokadą: GUI, które przestało czytać, nie blokuje klientów
+        for (PrintWriter w : subs) {
+            w.println(snap);
+            if (w.checkError()) {
+                synchronized (st) {
+                    st.guiSubs.remove(w);
                 }
             }
         }
