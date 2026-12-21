@@ -51,13 +51,17 @@ public class RestaurantLauncher {
                 .redirectErrorStream(true)
                 .start();
 
-        // odczytaj PORT=xxxxx z 1. linii serwera
+        // odczytaj PORT=xxxxx; JVM potrafi wypisać coś wcześniej (np. "Picked up JAVA_TOOL_OPTIONS")
         BufferedReader srvIn = new BufferedReader(new InputStreamReader(server.getInputStream(), StandardCharsets.UTF_8));
-        String first = srvIn.readLine();
-        if (first == null || !first.startsWith("PORT=")) {
-            throw new IllegalStateException("Server nie zwrócił PORT=... (dostałem: " + first + ")");
+        String line;
+        while ((line = srvIn.readLine()) != null && !line.startsWith("PORT=")) {
+            System.out.println("[Server] " + line);
         }
-        int port = Integer.parseInt(first.substring("PORT=".length()).trim());
+        if (line == null) {
+            server.destroy();
+            throw new IllegalStateException("Server zakończył się bez wypisania PORT=...");
+        }
+        int port = Integer.parseInt(line.substring("PORT=".length()).trim());
         System.out.println("[Launcher] Server PORT=" + port);
         System.out.println("[Launcher] Mode=" + mode
                 + " clients=" + clients
