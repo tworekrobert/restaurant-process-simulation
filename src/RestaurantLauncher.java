@@ -129,8 +129,8 @@ public class RestaurantLauncher {
             destroyQuietly(server);
         }));
 
-        // trzymamy launcher przy życiu
-        server.waitFor();
+        // zamknięcie okna kończy całą symulację, tak jak w run.sh
+        gui.waitFor();
     }
 
     private static void destroyQuietly(Process p) {
