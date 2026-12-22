@@ -106,6 +106,7 @@ public class ProtocolSmokeTest {
             section("Cutlery cycle (clean -> dirty -> washed)");
             expectEq("client 1 starts eating", "ACK|EATING", c1.call("START_EATING"));
             expectEq("client 1 finishes eating", "ACK|DONE", c1.call("DONE_EATING"));
+            c1.call("DONE_EATING"); // a repeated DONE must not hand back a second set
             snap = awaitSnapshot(gui, s -> Integer.parseInt(s[SNAP_CUTLERY_DIRTY]) == 1);
             expectEq("used cutlery becomes dirty", "0/1",
                     snap[SNAP_CUTLERY_CLEAN] + "/" + snap[SNAP_CUTLERY_DIRTY]);
@@ -122,6 +123,9 @@ public class ProtocolSmokeTest {
             c3.close();
             expectEq("table is released when a client disconnects",
                     "TABLE|1", pollWhile(c4, "WAIT", "REQUEST_TABLE", "4"));
+            snap = awaitSnapshot(gui, s -> Integer.parseInt(s[SNAP_CUTLERY_DIRTY]) == 1);
+            expectEq("cutlery of a client who left mid-meal goes to the wash", "0/1",
+                    snap[SNAP_CUTLERY_CLEAN] + "/" + snap[SNAP_CUTLERY_DIRTY]);
         }
     }
 

@@ -261,6 +261,19 @@ public class RestaurantServer {
             }
             c.tableId = -1;
             c.state = CState.OUTSIDE;
+            // klient zniknął w trakcie posiłku: przybory i tak trafiają do zmywaka
+            returnUtensil(st, c);
+        }
+    }
+
+    // zwraca przybory jako brudne (zasób odnawialny), tylko raz na jedno podanie
+    static void returnUtensil(State st, ClientInfo c) {
+        if (!c.holdsUtensil) return;
+        c.holdsUtensil = false;
+        if ("CUTLERY".equals(c.utensil)) {
+            if (st.cutleryDirty < st.cutleryMax) st.cutleryDirty++;
+        } else if ("SPOON".equals(c.utensil)) {
+            if (st.spoonDirty < st.spoonMax) st.spoonDirty++;
         }
     }
 
@@ -382,6 +395,7 @@ public class RestaurantServer {
             c.meals++;
             c.meal = meal;
             c.utensil = utensil;
+            c.holdsUtensil = true;
             c.state = CState.SERVED;
 
             Protocol.send(out, "SERVED", Integer.toString(w), meal, utensil);
@@ -408,14 +422,7 @@ public class RestaurantServer {
         synchronized (st) {
             ClientInfo c = st.clients.get(id);
             c.state = CState.DONE;
-
-            // return utensils as dirty (renewable)
-            if ("CUTLERY".equals(c.utensil)) {
-                if (st.cutleryDirty < st.cutleryMax) st.cutleryDirty++;
-            } else if ("SPOON".equals(c.utensil)) {
-                if (st.spoonDirty < st.spoonMax) st.spoonDirty++;
-            }
-
+            returnUtensil(st, c);
             c.waitStartNs = System.nanoTime();
         }
         Protocol.send(out, "ACK", "DONE");
@@ -573,6 +580,7 @@ public class RestaurantServer {
 
         String meal = "";
         String utensil = "";
+        boolean holdsUtensil = false;
 
         ClientInfo(int id) {
             this.id = id;

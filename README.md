@@ -183,7 +183,7 @@ A dependency-free smoke test starts a real `RestaurantServer` on a dynamic port 
 make test
 ```
 
-It checks the handshake and error replies, table allocation by group size, waiting and releasing tables, the single-waiter limit, ingredient and cutlery exhaustion, the restock cap, the clean/dirty/washed cutlery cycle and table cleanup when a client disconnects. The run takes about six seconds. GitHub Actions runs it on Java 17 for every push to `main`.
+It checks the handshake and error replies, table allocation by group size, waiting and releasing tables, the single-waiter limit, ingredient and cutlery exhaustion, the restock cap, the clean/dirty/washed cutlery cycle, table cleanup when a client disconnects and that a client who leaves mid-meal still sends its cutlery to the wash. The run takes about six seconds. GitHub Actions runs it on Java 17 for every push to `main`.
 
 ## Repository Structure
 
