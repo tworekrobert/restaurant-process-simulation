@@ -33,11 +33,7 @@ public class RestaurantLauncher {
         int washSpoons = iopt(opt, "washSpoons", scenario.washSpoons);
 
         // 1) start server
-        List<String> serverCmd = new ArrayList<>();
-        serverCmd.add("java");
-        serverCmd.add("-cp");
-        serverCmd.add("out");
-        serverCmd.add("RestaurantServer");
+        List<String> serverCmd = javaCmd("RestaurantServer");
         serverCmd.add("--tableCaps");
         serverCmd.add(tableCaps);
         serverCmd.add("--waiters");
@@ -77,7 +73,7 @@ public class RestaurantLauncher {
         srvPump.start();
 
         // 2) start GUI
-        Process gui = new ProcessBuilder("java", "-cp", "out", "GuiApp", Integer.toString(port), mode)
+        Process gui = new ProcessBuilder(javaCmd("GuiApp", Integer.toString(port), mode))
                 .inheritIO()
                 .start();
 
@@ -85,8 +81,7 @@ public class RestaurantLauncher {
         // Restocker odnawia składniki + potrawy i myje przybory
         Process restProcess;
         if (restockEveryMs > 0) {
-            restProcess = new ProcessBuilder(
-                    "java", "-cp", "out", "RestockerProcess",
+            restProcess = new ProcessBuilder(javaCmd("RestockerProcess",
                     Integer.toString(port),
                     Long.toString(restockEveryMs),
                     Integer.toString(restockAmount), // ingAdd
@@ -94,7 +89,7 @@ public class RestaurantLauncher {
                     Integer.toString(restockAmount), // soupAdd
                     Integer.toString(washCutlery),
                     Integer.toString(washSpoons)
-            ).inheritIO().start();
+            )).inheritIO().start();
         } else {
             restProcess = null;
             System.out.println("[Launcher] Restocker OFF");
@@ -108,13 +103,12 @@ public class RestaurantLauncher {
         List<Process> clientProcs = new ArrayList<>();
         for (int i = 1; i <= clients; i++) {
             int grp = 1 + rng.nextInt(Math.max(1, maxCap));
-            Process c = new ProcessBuilder(
-                    "java", "-cp", "out", "ClientProcess",
+            Process c = new ProcessBuilder(javaCmd("ClientProcess",
                     Integer.toString(port),
                     Integer.toString(i),
                     Integer.toString(rounds),
                     Integer.toString(grp)
-            ).inheritIO().start();
+            )).inheritIO().start();
             clientProcs.add(c);
 
             // mały odstęp, żeby nie walić wszystkiego naraz w tej samej ms
@@ -131,6 +125,17 @@ public class RestaurantLauncher {
 
         // zamknięcie okna kończy całą symulację, tak jak w run.sh
         gui.waitFor();
+    }
+
+    // ta sama Java i classpath co launcher, niezależnie od PATH i katalogu startowego
+    private static List<String> javaCmd(String mainClass, String... args) {
+        List<String> cmd = new ArrayList<>();
+        cmd.add(System.getProperty("java.home") + File.separator + "bin" + File.separator + "java");
+        cmd.add("-cp");
+        cmd.add(System.getProperty("java.class.path"));
+        cmd.add(mainClass);
+        cmd.addAll(Arrays.asList(args));
+        return cmd;
     }
 
     private static void destroyQuietly(Process p) {
