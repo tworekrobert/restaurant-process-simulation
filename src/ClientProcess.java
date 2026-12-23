@@ -39,8 +39,8 @@ public class ClientProcess {
         int rounds = Integer.parseInt(args[2]);
 
         int partyArg = (args.length >= 4) ? Integer.parseInt(args[3]) : 0;
+        // podany rozmiar zostaje bez zmian, launcher i run.sh i tak losują do największego stolika
         int partySize = (partyArg <= 0) ? randomPartySize() : Math.max(1, partyArg);
-        if (partySize > 4) partySize = 4;
 
         try (Socket sock = new Socket("127.0.0.1", port)) {
             sock.setTcpNoDelay(true);
