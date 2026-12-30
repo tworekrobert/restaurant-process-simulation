@@ -179,9 +179,9 @@ public class RestaurantServer {
                         int add = Integer.parseInt(p[2]);
                         synchronized (st) {
                             switch (what) {
-                                case "ING" -> st.ingredients = Math.min(st.ingredientsMax, st.ingredients + add);
-                                case "FILET" -> st.filet = Math.min(st.filetMax, st.filet + add);
-                                case "SOUP" -> st.soup = Math.min(st.soupMax, st.soup + add);
+                                case "ING" -> st.ingredients += roomFor(add, st.ingredients, st.ingredientsMax);
+                                case "FILET" -> st.filet += roomFor(add, st.filet, st.filetMax);
+                                case "SOUP" -> st.soup += roomFor(add, st.soup, st.soupMax);
                             }
                         }
                     } else if (p.length >= 3 && p[0].equals("WASH")) {
@@ -189,13 +189,13 @@ public class RestaurantServer {
                         int n = Integer.parseInt(p[2]);
                         synchronized (st) {
                             if (what.equals("CUTLERY")) {
-                                int moved = Math.min(n, st.cutleryDirty);
+                                int moved = roomFor(Math.min(n, st.cutleryDirty), st.cutleryClean, st.cutleryMax);
                                 st.cutleryDirty -= moved;
-                                st.cutleryClean = Math.min(st.cutleryMax, st.cutleryClean + moved);
+                                st.cutleryClean += moved;
                             } else if (what.equals("SPOON") || what.equals("SPOONS")) {
-                                int moved = Math.min(n, st.spoonDirty);
+                                int moved = roomFor(Math.min(n, st.spoonDirty), st.spoonClean, st.spoonMax);
                                 st.spoonDirty -= moved;
-                                st.spoonClean = Math.min(st.spoonMax, st.spoonClean + moved);
+                                st.spoonClean += moved;
                             }
                         }
                     }
@@ -252,6 +252,11 @@ public class RestaurantServer {
         try { return Integer.parseInt(s.trim()); } catch (Exception e) { return def; }
     }
 
+    // ile z n sztuk jeszcze się zmieści; stan startowy może być większy niż maksimum
+    static int roomFor(int n, int current, int max) {
+        return Math.max(0, Math.min(n, max - current));
+    }
+
     static void cleanupClient(State st, int id) {
         synchronized (st) {
             ClientInfo c = st.clients.get(id);
@@ -271,9 +276,9 @@ public class RestaurantServer {
         if (!c.holdsUtensil) return;
         c.holdsUtensil = false;
         if ("CUTLERY".equals(c.utensil)) {
-            if (st.cutleryDirty < st.cutleryMax) st.cutleryDirty++;
+            st.cutleryDirty++;
         } else if ("SPOON".equals(c.utensil)) {
-            if (st.spoonDirty < st.spoonMax) st.spoonDirty++;
+            st.spoonDirty++;
         }
     }
 

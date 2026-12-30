@@ -23,20 +23,23 @@ public class ProtocolSmokeTest {
     // Server configuration used by the test:
     //   tables:  #0 (capacity 2), #1 (capacity 4)
     //   1 waiter, 1 ingredient (max 3), 1 clean cutlery item (max 4)
+    //   soup and spoons start above their maximum on purpose
     private static final String[] SERVER_ARGS = {
             "--tableCaps", "2,4",
             "--waiters", "1",
             "--ingredients", "1", "--ingredientsMax", "3",
-            "--filet", "5", "--soup", "5",
+            "--filet", "5", "--soup", "5", "--soupMax", "3",
             "--cutleryClean", "1", "--cutleryMax", "4",
-            "--spoonClean", "5", "--spoonMax", "5"
+            "--spoonClean", "5", "--spoonMax", "4"
     };
 
     // Field positions inside SNAPSHOT|... lines.
     private static final int SNAP_INGREDIENTS = 1;
     private static final int SNAP_INGREDIENTS_MAX = 2;
+    private static final int SNAP_SOUP = 5;
     private static final int SNAP_CUTLERY_CLEAN = 7;
     private static final int SNAP_CUTLERY_DIRTY = 8;
+    private static final int SNAP_SPOON_CLEAN = 10;
 
     private static int checks = 0;
     private static int failures = 0;
@@ -96,10 +99,14 @@ public class ProtocolSmokeTest {
                     "WAIT|INGREDIENTS", pollWhile(c3, "WAIT|WAITER", "REQUEST_WAITER", "SOUP"));
 
             section("Restocker");
+            restocker.send("RESTOCK", "SOUP", "1");
+            restocker.send("WASH", "SPOON", "1");
             restocker.send("RESTOCK", "ING", "100");
             String[] snap = awaitSnapshot(gui, s -> Integer.parseInt(s[SNAP_INGREDIENTS]) > 0);
             expectEq("restocking is capped at the maximum",
                     snap[SNAP_INGREDIENTS_MAX], snap[SNAP_INGREDIENTS]);
+            expectEq("restocking above the maximum takes nothing away", "5", snap[SNAP_SOUP]);
+            expectEq("washing above the maximum takes nothing away", "5", snap[SNAP_SPOON_CLEAN]);
             expectEq("no clean cutlery left for filet",
                     "WAIT|CUTLERY", pollWhile(c3, "WAIT|INGREDIENTS", "REQUEST_WAITER", "FILET"));
 
